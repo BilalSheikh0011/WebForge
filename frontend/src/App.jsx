@@ -1,61 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   RefreshCw, Zap, Sparkles, FileText, Sun, Moon, ArrowRight,
   Code2, Video, Edit3, ShieldAlert, ListChecks, Lock, Mail, User,
   LogOut, History, FolderOpen, Cpu, Database, Clock
 } from 'lucide-react';
-
-const UNIVERSAL_SAMPLES = {
-  auth_db: {
-    label: 'Auth + Database (PHP/MySQL)',
-    code: `<?php
-$conn = new mysqli("localhost", "root", "", "portal_db");
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $full_name = $_POST['full_name'] ?? '';
-    $email = $_POST['email'] ?? '';
-    $password = $_POST['password'] ?? '';
-    $stmt = $conn->prepare("SELECT id, full_name, password FROM users WHERE email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
-    if (!$user || $user['password'] !== $password) { die("Invalid credentials"); }
-    echo "Authenticated: " . htmlspecialchars($user['full_name']);
-}
-?>
-<form method="POST" action="/login.php">
-  <input type="text" name="full_name" required placeholder="Full Name" />
-  <input type="email" name="email" required placeholder="Email" />
-  <input type="password" name="password" required placeholder="Password" />
-  <button type="submit">Sign In</button>
-</form>`
-  },
-  multistep_flow: {
-    label: 'Multi-Step Flow (Step 1 ➔ Step 2)',
-    code: `<form action="/step1">
-  <h2>Step 1: Account & Selection</h2>
-  <input type="text" name="applicant_name" required />
-  <input type="email" name="email" required />
-  <input type="number" name="quantity" min="1" max="20" required />
-</form>
-<form action="/step2">
-  <h2>Step 2: Address & Verification</h2>
-  <input type="text" name="street_address" required />
-  <input type="text" name="city" required />
-  <input type="text" name="postal_code" required />
-</form>`
-  },
-  healthcare_api: {
-    label: 'Hospital Intake (Python/FastAPI)',
-    code: `from fastapi import FastAPI
-app = FastAPI()
-
-@app.post("/patients/register")
-def register_patient(patient_name: str, cnic: str, age: int, blood_group: str):
-    if age < 0 or age > 120:
-        return {"error": "Invalid age"}
-    return {"status": "Registered", "patient": patient_name}`
-  }
-};
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(true);
@@ -87,6 +35,9 @@ export default function App() {
   const [executing, setExecuting] = useState(false);
   const [runReport, setRunReport] = useState(null);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const videoRef = useRef(null);
+
   const [savedRecords, setSavedRecords] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
@@ -122,6 +73,12 @@ export default function App() {
     accentBadge: 'bg-[#399918]/10 text-[#2E7D12] border-[#399918]/25',
     gridBg: 'bg-[radial-gradient(#e4e7e5_1px,transparent_1px)] [background-size:24px_24px]'
   };
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate, runReport]);
 
   const fetchUserRecords = async (authToken) => {
     if (!authToken) return;
@@ -382,6 +339,7 @@ export default function App() {
     setExecuting(true);
     setRunReport(null);
     setActiveStepIdx(0);
+    setPlaybackRate(1);
 
     try {
       const res = await fetch('http://127.0.0.1:8000/runs/execute-combinations', {
@@ -425,6 +383,7 @@ export default function App() {
       step_logs: rec.step_logs
     });
     setActiveStepIdx(0);
+    setPlaybackRate(1);
     setActiveTab('screen_recording');
   };
 
@@ -444,7 +403,7 @@ export default function App() {
         <p>Executed ${activeReport.total_combinations} Unit, Database &amp; Integration Test Events in ${activeReport.duration_seconds}s total</p>
         ${(activeReport.step_logs || []).map(st => `
           <div style="border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin-top:16px;page-break-inside:avoid;">
-            <div style="font-weight:700;font-size:14px;">Event ${st.step_index}: ${st.title} [${st.polarity}] — ${st.status} (Duration: ${st.event_duration_s ?? '-'}s)</div>
+            <div style="font-weight:700;font-size:14px;">Event ${st.step_index}: ${st.title} [${st.polarity}] — ${st.status} (Time Taken: ${st.event_duration_s ?? '-'}s)</div>
             <p style="font-size:12px;color:#334155;"><strong>QA Co-Pilot Narration:</strong> ${st.copilot_narration}</p>
             ${st.screenshot ? `<img src="data:image/jpeg;base64,${st.screenshot}" style="max-width:100%;max-height:320px;border-radius:8px;border:1px solid #cbd5e1;" />` : ''}
           </div>
@@ -535,7 +494,7 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             <div className={`px-3.5 py-1.5 rounded-full border flex items-center gap-2 text-xs font-semibold ${t.pillBg}`}>
               <Cpu className="w-3.5 h-3.5 text-[#65C435]" />
-              <span>Code:</span>
+              <span>Detected:</span>
               <span className={t.accentText}>{detectedLanguage}</span>
             </div>
 
@@ -583,45 +542,33 @@ export default function App() {
                   <div className="flex flex-wrap justify-between items-center gap-3">
                     <div>
                       <span className={`text-[10px] font-bold uppercase tracking-widest ${t.accentText}`}>
-                        UNIVERSAL FULL-STACK QA ENGINE
+                        AUTONOMOUS FULL-STACK QA ENGINE
                       </span>
                       <h2 className={`text-xl font-bold mt-0.5 ${t.textHeading}`}>
-                        Paste Any Source Code (Frontend, Backend, Multi-Step, or DB)
+                        Paste Any Source Code to Auto-Detect &amp; Test
                       </h2>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {Object.entries(UNIVERSAL_SAMPLES).map(([key, sample]) => (
-                        <button
-                          key={key}
-                          onClick={() => {
-                            setCode(sample.code);
-                            setAnalysis(null);
-                            setBaseInputs({});
-                          }}
-                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${t.secondaryBtn}`}
-                        >
-                          {sample.label}
-                        </button>
-                      ))}
+                    {code.trim().length > 0 && (
                       <button
                         onClick={() => {
                           setCode('');
                           setAnalysis(null);
                           setBaseInputs({});
+                          setRunReport(null);
                         }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${t.secondaryBtn}`}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${t.secondaryBtn}`}
                       >
                         Clear
                       </button>
-                    </div>
+                    )}
                   </div>
 
                   <textarea
                     rows={14}
                     value={code}
                     onChange={(e) => handleCodeChange(e.target.value)}
-                    placeholder="Paste any website or backend code (React, PHP, Python, Node.js, Java, C#, HTML/JS — single-step, multi-step, or database-connected)..."
+                    placeholder="Paste any website, API, or backend code here (HTML/JS, React, PHP, Python, Node.js, Java, C#) — WebForge automatically detects the language, workflow steps, inputs, and database layer..."
                     className={`w-full rounded-2xl border p-4 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#65C435]/40 ${t.subCard}`}
                   />
 
@@ -640,7 +587,7 @@ export default function App() {
                       className="px-6 py-3 rounded-full bg-[#3E9C1C] hover:bg-[#49B322] text-white text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[#3E9C1C]/25"
                     >
                       {analyzing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                      <span>{analyzing ? 'Analyzing Schema & Generating Tests...' : 'Analyze Code & Generate Tests'}</span>
+                      <span>{analyzing ? 'Auto-Detecting & Generating Tests...' : 'Analyze Code & Generate Tests'}</span>
                     </button>
                   </div>
                 </div>
@@ -649,14 +596,14 @@ export default function App() {
                   {!analysis ? (
                     <div className={`p-7 rounded-[28px] border space-y-4 ${t.card}`}>
                       <span className={`text-[10px] font-bold uppercase tracking-widest ${t.accentText}`}>
-                        UNIVERSAL QA EXECUTION PIPELINE
+                        AUTONOMOUS QA EXECUTION PIPELINE
                       </span>
-                      <h3 className={`text-lg font-bold ${t.textHeading}`}>Unit Testing ➔ Dynamic DB ➔ Integration</h3>
+                      <h3 className={`text-lg font-bold ${t.textHeading}`}>Zero Presets — 100% Auto-Detected</h3>
                       <ul className={`space-y-2.5 text-xs leading-relaxed ${t.textMuted}`}>
-                        <li><strong>1. Schema &amp; Step Inference:</strong> Automatically detects programming language, multi-step forms/handlers, and any database layer without hardcoded domain assumptions.</li>
+                        <li><strong>1. Autonomous Stack Detection:</strong> Automatically identifies the programming language, multi-step forms/endpoints, input types, and database calls directly from your pasted code.</li>
                         <li><strong>2. Stage 1 — Unit Testing:</strong> Isolates each parameter with boundary, format, and null/empty guards.</li>
                         <li><strong>3. Stage 2 — Dynamic DB Write &amp; Fetch:</strong> When database queries are detected, persists a dynamic row, fetches it back, and tests duplicate/conflicting keys &amp; query injection.</li>
-                        <li><strong>4. Stage 3 — Human-Paced Recording &amp; Timing:</strong> Types inputs at a readable pace, tracks per-event execution time, and saves video evidence.</li>
+                        <li><strong>4. Stage 3 — Slow-Paced Recording &amp; Event Timer:</strong> Types inputs at a readable pace, measures the exact duration of each test event, and saves video evidence.</li>
                       </ul>
                     </div>
                   ) : (
@@ -695,7 +642,7 @@ export default function App() {
                         <div className={`p-6 rounded-[28px] border space-y-3 ${t.card}`}>
                           <div className="flex justify-between items-center">
                             <h3 className={`text-xs font-bold uppercase tracking-wider ${t.textHeading}`}>
-                              Extracted Inputs by Step (Editable)
+                              Auto-Extracted Inputs (Editable)
                             </h3>
                             <button
                               onClick={() => handleAnalyzeCode(true)}
@@ -746,7 +693,7 @@ export default function App() {
                       className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#52B728] to-[#8CE03F] hover:brightness-105 text-zinc-950 text-xs font-bold flex items-center gap-2 shadow-lg shadow-[#65C435]/25"
                     >
                       {executing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Video className="w-4 h-4" />}
-                      <span>{executing ? 'Recording Human-Paced Execution...' : 'Run, Screen-Record & Save to Account'}</span>
+                      <span>{executing ? 'Recording Slow-Paced Browser Run...' : 'Run, Screen-Record & Save to Account'}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -805,10 +752,28 @@ export default function App() {
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   <div className={`lg:col-span-7 p-6 rounded-[28px] border space-y-4 ${t.card}`}>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center gap-2">
                       <span className={`text-xs font-mono font-bold uppercase ${t.accentText}`}>
                         ● Total Suite Duration: {runReport.duration_seconds}s
                       </span>
+
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[11px] font-semibold mr-1 ${t.textMuted}`}>Speed:</span>
+                        {[0.5, 0.75, 1].map((rate) => (
+                          <button
+                            key={rate}
+                            onClick={() => setPlaybackRate(rate)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border transition-all ${
+                              playbackRate === rate
+                                ? 'bg-[#65C435] text-zinc-950 border-transparent'
+                                : t.secondaryBtn
+                            }`}
+                          >
+                            {rate}x
+                          </button>
+                        ))}
+                      </div>
+
                       <span className={`text-xs font-semibold ${t.textMuted}`}>
                         {runReport.passed_count} / {runReport.total_combinations} Passed
                       </span>
@@ -816,9 +781,13 @@ export default function App() {
 
                     {runReport.video_base64 && (
                       <video
+                        ref={videoRef}
                         controls
                         autoPlay
                         loop
+                        onLoadedMetadata={() => {
+                          if (videoRef.current) videoRef.current.playbackRate = playbackRate;
+                        }}
                         src={`data:video/webm;base64,${runReport.video_base64}`}
                         className="w-full rounded-2xl border border-zinc-800 bg-black max-h-[460px]"
                       />

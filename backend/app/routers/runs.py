@@ -61,13 +61,13 @@ def build_universal_sandbox_html(technology, detected_db, inputs_identified):
             ftype = inp.get("type", "text")
             label_text = fname.replace("_", " ").title()
             if ftype == "textarea" or any(k in fname.lower() for k in ["address", "street", "bio", "description", "notes"]):
-                control = f'<textarea id="{fname}" name="{fname}" rows="2" data-fieldtype="{ftype}" style="display:block;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #3f3f46;background:#0E110F;color:#fff;font-size:13px;"></textarea>'
+                control = f'<textarea id="{fname}" name="{fname}" rows="2" data-fieldtype="{ftype}" style="display:block;width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid #3f3f46;background:#0E110F;color:#fff;font-size:14px;"></textarea>'
             else:
-                control = f'<input id="{fname}" name="{fname}" type="text" data-fieldtype="{ftype}" style="display:block;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #3f3f46;background:#0E110F;color:#fff;font-size:13px;" />'
+                control = f'<input id="{fname}" name="{fname}" type="text" data-fieldtype="{ftype}" style="display:block;width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid #3f3f46;background:#0E110F;color:#fff;font-size:14px;" />'
 
             fields_html.append(f'''
             <div>
-              <label style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:3px;">
+              <label style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">
                 {label_text} <span style="color:#64748b;">({ftype})</span>
               </label>
               {control}
@@ -81,7 +81,7 @@ def build_universal_sandbox_html(technology, detected_db, inputs_identified):
         )
 
         carried_banner = (
-            '<div id="carried-state-box" style="margin-bottom:8px;padding:7px 9px;border-radius:8px;background:#171c19;border:1px dashed #65c43566;font-family:monospace;font-size:11px;color:#86efac;"></div>'
+            '<div id="carried-state-box" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:#171c19;border:1px dashed #65c43566;font-family:monospace;font-size:12px;color:#86efac;"></div>'
             if st > 1 else ''
         )
 
@@ -97,10 +97,10 @@ def build_universal_sandbox_html(technology, detected_db, inputs_identified):
     db_panel = ""
     if detected_db:
         db_panel = f'''
-        <div id="db-monitor" style="margin-top:9px;padding:9px;border-radius:10px;background:#0E110F;border:1px solid #7c3aed66;font-family:monospace;font-size:11px;">
-          <div style="color:#c084fc;font-weight:700;margin-bottom:3px;">DYNAMIC SCHEMA DB • {detected_db} (Columns: {", ".join(col_names)})</div>
+        <div id="db-monitor" style="margin-top:10px;padding:10px;border-radius:10px;background:#0E110F;border:1px solid #7c3aed66;font-family:monospace;font-size:12px;">
+          <div style="color:#c084fc;font-weight:700;margin-bottom:4px;">DYNAMIC SCHEMA DB • {detected_db} (Columns: {", ".join(col_names)})</div>
           <div id="db-rows" style="color:#d4d4d8;">0 rows stored yet (populates dynamically on write)</div>
-          <div id="db-status" style="color:#a1a1aa;margin-top:4px;border-top:1px solid #27272a;padding-top:4px;">Ready...</div>
+          <div id="db-status" style="color:#a1a1aa;margin-top:5px;border-top:1px solid #27272a;padding-top:5px;">Ready...</div>
         </div>
         '''
 
@@ -110,19 +110,19 @@ def build_universal_sandbox_html(technology, detected_db, inputs_identified):
   <meta charset="utf-8" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E0D; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 14px; }}
-    .box {{ background: #141816; border: 1px solid #27272a; border-radius: 20px; padding: 18px; width: 760px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }}
-    .top-bar {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }}
-    .pill {{ display: inline-block; background: rgba(101,196,53,0.15); color: #7ce047; border: 1px solid rgba(101,196,53,0.3); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }}
-    .timer-pill {{ display: inline-block; background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; font-family: monospace; }}
-    .stepper {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; padding: 6px 10px; background: #0E110F; border-radius: 10px; border: 1px solid #27272a; }}
+    .box {{ background: #141816; border: 1px solid #27272a; border-radius: 20px; padding: 20px; width: 780px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }}
+    .top-bar {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }}
+    .pill {{ display: inline-block; background: rgba(101,196,53,0.15); color: #7ce047; border: 1px solid rgba(101,196,53,0.3); font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px; }}
+    .timer-pill {{ display: inline-block; background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); font-size: 13px; font-weight: 700; padding: 5px 14px; border-radius: 999px; font-family: monospace; }}
+    .stepper {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; padding: 7px 11px; background: #0E110F; border-radius: 10px; border: 1px solid #27272a; }}
     .step-pill {{ font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; color: #71717a; background: #18181b; }}
     .step-pill.active {{ color: #09090b; background: #65C435; font-weight: 700; }}
-    #narration-hud {{ background: #0E110F; border: 1px solid #27272a; border-radius: 12px; padding: 9px 12px; font-size: 12px; color: #a3e635; margin-bottom: 8px; font-family: monospace; }}
-    .grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }}
-    input:focus, textarea:focus {{ outline: none; border-color: #65C435 !important; box-shadow: 0 0 0 2px rgba(101,196,53,0.25); }}
-    .nav-btn {{ width: 100%; padding: 10px; border-radius: 999px; border: 1px solid #65C435; background: rgba(101,196,53,0.15); color: #86efac; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 10px; }}
-    .submit-btn {{ width: 100%; padding: 10px; border-radius: 999px; border: none; background: #65C435; color: #09090b; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 10px; }}
-    #result-banner {{ margin-top: 9px; padding: 10px; border-radius: 10px; font-size: 12px; font-family: monospace; background: #18181b; color: #e4e4e7; }}
+    #narration-hud {{ background: #0E110F; border: 1px solid #27272a; border-radius: 12px; padding: 10px 14px; font-size: 13px; color: #a3e635; margin-bottom: 10px; font-family: monospace; }}
+    .grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }}
+    input:focus, textarea:focus {{ outline: none; border-color: #65C435 !important; box-shadow: 0 0 0 3px rgba(101,196,53,0.3); }}
+    .nav-btn {{ width: 100%; padding: 11px; border-radius: 999px; border: 1px solid #65C435; background: rgba(101,196,53,0.15); color: #86efac; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 12px; }}
+    .submit-btn {{ width: 100%; padding: 11px; border-radius: 999px; border: none; background: #65C435; color: #09090b; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 12px; }}
+    #result-banner {{ margin-top: 10px; padding: 11px; border-radius: 10px; font-size: 13px; font-family: monospace; background: #18181b; color: #e4e4e7; }}
   </style>
 </head>
 <body>
@@ -154,7 +154,7 @@ def build_universal_sandbox_html(technology, detected_db, inputs_identified):
       const banner = document.getElementById('result-banner');
       if (banner) {{
         banner.style.color = '#a1a1aa';
-        banner.innerText = 'Typing inputs for current test event...';
+        banner.innerText = 'Preparing inputs for next test event...';
       }}
     }}
 
@@ -265,7 +265,7 @@ def main():
             )
             page = context.new_page()
             page.set_content(sandbox_html, wait_until="domcontentloaded")
-            page.wait_for_timeout(600)
+            page.wait_for_timeout(1200)
 
             combinations = data["combinations"]
             for idx, comb in enumerate(combinations, start=1):
@@ -277,8 +277,9 @@ def main():
                 hud_text = f"[{phase}] Event {idx}/{len(combinations)} [{polarity}]: {title}"
                 page.evaluate("() => resetToFirstPage()")
                 page.evaluate("(txt) => { document.getElementById('narration-hud').innerText = txt; }", hud_text)
-                page.evaluate("() => { document.getElementById('event-timer-hud').innerText = 'Event Time: Running...'; }")
-                page.wait_for_timeout(450)
+                page.evaluate("() => { document.getElementById('event-timer-hud').innerText = 'Event Time: Measuring...'; }")
+                # Deliberate pause before typing so viewer reads the event title
+                page.wait_for_timeout(1200)
 
                 inputs_map = comb.get("inputs", {})
                 for p_idx, p_step in enumerate(sorted_pages):
@@ -293,34 +294,35 @@ def main():
                             loc.fill("", timeout=2000)
                             text_val = str(val) if val is not None else ""
                             if text_val:
-                                # Human-paced character typing so viewers can read every field clearly
-                                loc.press_sequentially(text_val, delay=55, timeout=10000)
-                            page.wait_for_timeout(300)
+                                # Slow, clear character-by-character typing (140ms per keystroke)
+                                loc.press_sequentially(text_val, delay=140, timeout=15000)
+                            page.wait_for_timeout(700)
                     if not is_last_page:
                         next_btn = page.locator(f"#next-btn-{p_step}")
                         if next_btn.count() > 0:
-                            page.wait_for_timeout(450)
+                            page.wait_for_timeout(1000)
                             next_btn.click(timeout=2000)
-                            page.wait_for_timeout(650)
+                            page.wait_for_timeout(1200)
 
-                page.wait_for_timeout(350)
+                # Pause before clicking Submit so all typed inputs are clearly visible
+                page.wait_for_timeout(1000)
                 page.locator("#final-submit-btn").first.click(timeout=2000)
-                page.wait_for_timeout(400)
+                page.wait_for_timeout(500)
 
                 event_duration_s = round(time.perf_counter() - event_start, 2)
                 page.evaluate(
                     "(dur) => { document.getElementById('event-timer-hud').innerText = 'Event Time: ' + dur + 's'; }",
                     f"{event_duration_s:.2f}"
                 )
-                # Hold final result state on screen so viewer can inspect output & timer
-                page.wait_for_timeout(1100)
+                # Freeze result banner + Event Time on screen for 3 full seconds
+                page.wait_for_timeout(3000)
 
                 observed_banner = page.locator("#result-banner").inner_text()
                 is_accepted = ("ACCEPTED" in observed_banner) or ("COMMITTED" in observed_banner) or ("PASSED" in observed_banner)
                 passed = is_accepted if polarity == "+ve" else (not is_accepted)
 
                 copilot_narration = (
-                    f"Event {idx} [{phase} — {polarity}] (Completed in {event_duration_s:.2f}s): "
+                    f"Event {idx} [{phase} — {polarity}] (Time Taken: {event_duration_s:.2f}s): "
                     f"{comb.get('narration_goal', '')} Result observed on screen: '{observed_banner}'."
                 )
 
@@ -421,7 +423,7 @@ def execute_combinations(payload: ExecuteCombinationsRequest, authorization: Opt
             [sys.executable, worker_file, in_file, out_file],
             capture_output=True,
             text=True,
-            timeout=180
+            timeout=300
         )
 
         if proc.returncode != 0 or not os.path.exists(out_file):
