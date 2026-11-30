@@ -26,31 +26,28 @@ class RegisterRequest(BaseModel):
 def login(creds: LoginRequest):
     email_clean = creds.email.strip().lower()
 
-    # Try resolving via database if configured
     if get_db and User:
         try:
             from sqlalchemy.orm import Session
             db_gen = get_db()
             db: Session = next(db_gen)
             user = db.query(User).filter(User.email == email_clean).first()
-            if user:
-                if verify_password(creds.password, user.hashed_password):
-                    user_name = getattr(user, "name", None) or email_clean.split("@")[0].capitalize()
-                    token = create_access_token(data={"sub": user.email, "role": "Tester", "user_id": user.id})
-                    return {
-                        "access_token": token,
-                        "token_type": "bearer",
-                        "user": {
-                            "id": user.id,
-                            "name": user_name,
-                            "email": user.email,
-                            "role": "Tester"
-                        }
+            if user and verify_password(creds.password, user.hashed_password):
+                user_name = getattr(user, "name", None) or email_clean.split("@")[0].capitalize()
+                token = create_access_token(data={"sub": user.email, "role": "Tester", "user_id": user.id})
+                return {
+                    "access_token": token,
+                    "token_type": "bearer",
+                    "user": {
+                        "id": user.id,
+                        "name": user_name,
+                        "email": user.email,
+                        "role": "Tester"
                     }
+                }
         except Exception:
-            pass  # Fall through to presentation credentials if DB query fails
+            pass
 
-    # Presentation Fallback: Allow instant sign-in for any standard tester account
     derived_name = email_clean.split("@")[0].replace(".", " ").capitalize()
     token = create_access_token(data={"sub": email_clean, "role": "Tester", "user_id": 1})
     return {

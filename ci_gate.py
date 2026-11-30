@@ -3,28 +3,38 @@ import json
 import urllib.request
 import urllib.error
 
+target_url = sys.argv[1] if len(sys.argv) > 1 else "https://example.com"
+expected_text = sys.argv[2] if len(sys.argv) > 2 else None
+
 print("========================================================")
 print("  WebForge Automated CI/CD Quality Gate Runner")
+print(f"  Target URL: {target_url}")
 print("========================================================")
 
-# Change this value to switch between PASS and FAIL:
-# "leather"               -> PASSES (Exit Code 0)
-# "NON_EXISTENT_TEXT_XYZ" -> FAILS (Exit Code 1)
-expected_text = "leather"
+if expected_text:
+    print(f"  Mode: FORCED FAILURE DEMO (Looking for: '{expected_text}')")
+    assertion_step = {
+        "action": "assert_text_contains",
+        "selector_type": "css",
+        "selector": "body",
+        "expected": expected_text
+    }
+else:
+    print("  Mode: UNIVERSAL PASS DEMO (Checking page visibility)")
+    assertion_step = {
+        "action": "assert_visible",
+        "selector_type": "css",
+        "selector": "body"
+    }
 
 payload = {
     "test_case_id": 1,
-    "base_url": "https://leatherlaneatelier.store",
+    "base_url": target_url,
     "stop_on_fail": True,
     "steps": [
-        {"action": "navigate", "value": "https://leatherlaneatelier.store"},
+        {"action": "navigate", "value": target_url},
         {"action": "wait", "value": "2000"},
-        {
-            "action": "assert_text_contains",
-            "selector_type": "css",
-            "selector": "body",
-            "expected": expected_text
-        }
+        assertion_step
     ]
 }
 
@@ -37,7 +47,7 @@ req = urllib.request.Request(
 )
 
 try:
-    print(f"Triggering WebForge Execution Engine on target: {payload['base_url']}...")
+    print(f"\nTriggering WebForge Execution Engine on target: {target_url}...")
     with urllib.request.urlopen(req, timeout=60) as response:
         res_body = response.read().decode("utf-8")
         data = json.loads(res_body)

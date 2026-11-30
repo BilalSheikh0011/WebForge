@@ -1,18 +1,18 @@
+import sys
+import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
-from .routers import auth, projects, testcases, runs, ai, ci, payloads, defects
+from app.routers import ai, runs, auth_history
 
-# Create database tables automatically on startup
-Base.metadata.create_all(bind=engine)
+# Required on Windows so Playwright can launch Chromium without crashing Uvicorn
+if sys.platform.startswith("win"):
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 app = FastAPI(
-    title="WebForge API",
-    description="Automated Functional Testing Platform Backend",
-    version="1.0.0"
+    title="WebForge LLM QA Co-Pilot API",
+    version="2.0.0"
 )
 
-# Configure CORS for Vite frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,16 +21,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register All Core and Feature Routers
-app.include_router(auth.router)
-app.include_router(projects.router)
-app.include_router(testcases.router)
-app.include_router(runs.router)
-app.include_router(ai.router)
-app.include_router(ci.router)
-app.include_router(payloads.router)
-app.include_router(defects.router)
 
-@app.get("/ping")
-def ping():
-    return {"status": "ok", "message": "WebForge Backend is running!"}
+@app.on_event("startup")
+def on_startup():
+    auth_history.init_db()
+
+
+app.include_router(auth_history.router)
+app.include_router(ai.router)
+app.include_router(runs.router)
+
+
+@app.get("/")
+def root():
+    return {"status": "WebForge Backend Online"}
